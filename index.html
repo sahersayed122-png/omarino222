@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>عمرينو ستور | Omarino Store - متجر متكامل</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Cairo', Tahoma, sans-serif;
+    }
+
+    body {
+      transition: background 0.4s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    body.default-bg {
+      background: linear-gradient(135deg, #0b3d0b 0%, #0a192f 100%);
+      color: #eef2ff;
+    }
+
+    body.red-bg {
+      background: linear-gradient(135deg, #2d0000 0%, #1a0000 100%);
+      color: #ffe0e0;
+    }
+
+    /* Stars background */
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: floatStar linear infinite;
+      opacity: 0.6;
+    }
+
+    @keyframes floatStar {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+      20% { opacity: 0.8; }
+      80% { opacity: 0.8; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Glassmorphism */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 1.8rem;
+      padding: 1.3rem;
+      margin-bottom: 1.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: transform 0.25s, box-shadow 0.3s;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 2rem;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(14px);
+      position: sticky;
+      top: 0;
+      z-index: 110;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-buttons button, .hex-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      transition: 0.2s;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-buttons button:hover, .hex-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.02);
+    }
+
+    .drawer-btn {
+      font-size: 1.5rem;
+      background: rgba(0,0,0,0.3);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      justify-content: center;
+    }
+
+    /* Drawer (side menu) */
+    .drawer-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.3s;
+    }
+
+    .drawer-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 320px;
+      max-width: 85vw;
+      height: 100%;
+      background: rgba(10, 20, 30, 0.96);
+      backdrop-filter: blur(20px);
+      box-shadow: -5px 0 25px rgba(0,0,0,0.5);
+      z-index: 1001;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      border-left: 1px solid rgba(255,255,255,0.2);
+    }
+    body:not([dir="rtl"]) .drawer { right: auto; left: 0; transform: translateX(-100%); }
+    .drawer-overlay.active .drawer {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 0.8rem;
+    }
+    .drawer-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background-size: cover;
+      background-position: center;
+      margin: 0 auto;
+      border: 2px solid gold;
+    }
+    .drawer-item {
+      background: rgba(255,255,255,0.05);
+      padding: 0.8rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .drawer-item:hover {
+      background: rgba(255,215,0,0.2);
+      transform: translateX(-5px);
+    }
+
+    /* translation button fixed */
+    .translate-fixed {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 999;
+      background: #1e293b;
+      padding: 8px 16px;
+      border-radius: 40px;
+      box-shadow: 0 4px 12px black;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      color: white;
+      transition: 0.2s;
+    }
+    .translate-fixed:hover {
+      background: #facc15;
+      color: black;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .main-feed { flex: 2; min-width: 280px; }
+    .sidebar { flex: 1; min-width: 260px; }
+
+    .product-media, .post-image {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 1.2rem;
+      cursor: zoom-in;
+    }
+    .avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-size: cover;
+      font-weight: bold;
+    }
+    .reaction-buttons { display: flex; gap: 1rem; margin: 0.6rem 0; }
+    .like-btn, .dislike-btn { background: none; border: none; color: inherit; font-size: 1.2rem; cursor: pointer; }
+    .rating-stars { display: flex; gap: 5px; margin: 8px 0; }
+    .star { cursor: pointer; color: #cbd5e1; transition: 0.1s; }
+    .star.active { color: #facc15; }
+    .comment-item { background: rgba(0,0,0,0.25); padding: 0.6rem; border-radius: 1rem; margin-top: 0.4rem; display: flex; justify-content: space-between; }
+    .add-comment { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+    .add-comment input { flex:1; border-radius: 2rem; border: none; padding: 0.6rem; background: rgba(255,255,255,0.1); color: inherit; }
+    .search-input { width:100%; padding:0.7rem; border-radius: 2rem; border: none; margin-bottom: 1rem; background: rgba(255,255,255,0.1); color: inherit; }
+    .btn-primary, .buy-btn, .fav-btn { background: #0a4d0a; border: none; padding: 0.5rem 1.2rem; border-radius: 40px; color: white; cursor: pointer; transition: 0.2s; }
+    .btn-primary:hover { background: #1a6b1a; transform: scale(0.98); }
+    .buy-btn { background: #b45309; }
+    .fav-btn { background: #b91c1c; }
+    .lightbox {
+      display: none;
+      position: fixed;
+      top:0;left:0;width:100%;height:100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    footer { text-align: center; padding: 1.8rem; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 2rem; font-size: 0.9rem; }
+    .blog-section {
+      max-width: 1200px;
+      margin: 0 auto 2rem auto;
+      padding: 0 1.5rem;
+    }
+    .phone-number {
+      direction: ltr;
+      font-weight: bold;
+      background: rgba(0,0,0,0.4);
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 40px;
+      margin-top: 10px;
+    }
+    @media(max-width:800px){ .container{ flex-direction: column; } .navbar { justify-content: center; } }
+    
+    /* Chat extras */
+    .chat-input-area {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .chat-input-area input {
+      flex: 1;
+      border-radius: 2rem;
+      border: none;
+      padding: 0.7rem 1rem;
+      background: rgba(255,255,255,0.15);
+      color: inherit;
+    }
+    .chat-action-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: 0.2s;
+      color: white;
+    }
+    .chat-action-btn:hover {
+      background: #facc15;
+      color: black;
+    }
+    .recording-indicator {
+      background: #dc2626;
+      padding: 4px 8px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-right: 10px;
+    }
+    .emoji-panel {
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(12px);
+      border-radius: 1.5rem;
+      padding: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      max-width: 100%;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .emoji-panel span {
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 5px;
+      transition: 0.1s;
+      border-radius: 12px;
+    }
+    .emoji-panel span:hover {
+      background: rgba(255,215,0,0.4);
+      transform: scale(1.2);
+    }
+    .voice-message-audio {
+      max-width: 200px;
+      height: 36px;
+    }
+  </style>
+</head>
+<body class="default-bg">
+<div class="stars" id="starsContainer"></div>
+<div class="content">
+  <div class="navbar">
+    <div style="font-size:1.6rem;font-weight:bold;"><i class="fas fa-store"></i> عمرينو ستور</div>
+    <div class="nav-buttons">
+      <button id="drawerMenuBtn" class="drawer-btn"><i class="fas fa-bars"></i></button>
+      <button id="homeNavBtn"><i class="fas fa-home"></i> الرئيسية</button>
+      <button id="searchNavBtn"><i class="fas fa-search"></i> بحث</button>
+      <button id="chatBtn"><i class="fas fa-comment-dots"></i> دردشة</button>
+      <button id="notificationsBtn" style="position:relative;"><i class="fas fa-bell"></i> اشعارات <span id="notificationBadge" style="background:red;color:white;border-radius:50%;padding:2px 6px;font-size:0.7rem;display:none;"></span></button>
+      <button id="themeToggleBtn"><i class="fas fa-palette"></i> خلفية</button>
+      <button id="logoutBtn" style="background:#b91c1c;">خروج</button>
+    </div>
+  </div>
+  <div class="container" id="appContainer"></div>
+  
+  <!-- Blog Section (من نحن وماذا نفعل) -->
+  <div class="blog-section">
+    <div class="glass-card">
+      <h2><i class="fas fa-newspaper"></i> من نحن وماذا نفعل</h2>
+      <p><strong>عمرينو ستور</strong> هو أول سوق اجتماعي عربي يجمع بين البيع والشراء والتواصل المباشر. يمكنك إضافة منتجاتك، مشاركة منشوراتك، متابعة المستخدمين، الدردشة الصوتية والنصية، إضافة المنتجات للمفضلة، وتلقي الإشعارات عند طلب الشراء. المنصة مجانية تمامًا وتركز على تجربة مستخدم سلسة مع تصميم زجاجي عصبي وخلفيات متحركة.</p>
+      <p>🌙 فكرة المشروع: ربط التجار والمشترين في مكان واحد مع خيارات تفاعلية متكاملة (إعجابات، تقييم، تعليقات، دردشة فورية، تسجيلات صوتية).</p>
+      <p><i class="fas fa-laptop-code"></i> تم تطوير هذا المتجر بالكامل بواسطة المبرمج <strong>عمر ياسر عمر</strong> باستخدام تقنيات HTML5، CSS3، JavaScript، Node.js، Express، SQLite. كما يشمل أدوات الترجمة الفورية والسمات المتعددة وتأثير النجوم.</p>
+      <div class="phone-number">📞 للتواصل والدعم الفني: 01129609053</div>
+    </div>
+  </div>
+  
+  <footer>
+    © 2025 Omarino Store | طور بواسطة <strong>عمر ياسر عمر</strong>
+  </footer>
+</div>
+
+<!-- Side Drawer -->
+<div id="drawerOverlay" class="drawer-overlay">
+  <div class="drawer">
+    <div class="drawer-header">
+      <h3><i class="fas fa-user-astronaut"></i> القائمة</h3>
+      <button id="closeDrawerBtn" style="background:none;border:none;color:white;font-size:1.4rem;"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="drawerUserInfo" style="text-align:center;">
+      <div id="drawerAvatar" class="drawer-avatar" style="background:#0a4d0a;"></div>
+      <h4 id="drawerUsername"></h4>
+      <small id="drawerPhone"></small>
+    </div>
+    <div class="drawer-item" id="drawerProfileLink"><i class="fas fa-id-card"></i> ملفي الشخصي</div>
+    <div class="drawer-item" id="drawerFollowsLink"><i class="fas fa-users"></i> المتابعات (من أتابعهم)</div>
+    <div class="drawer-item" id="drawerFavLink"><i class="fas fa-heart"></i> المفضلة</div>
+    <div class="drawer-item" id="drawerPostsLink"><i class="fas fa-newspaper"></i> منشوراتي</div>
+    <div class="drawer-item" id="drawerChatsLink"><i class="fas fa-comments"></i> المحادثات</div>
+  </div>
+</div>
+
+<!-- Google Translate Fixed Button -->
+<button id="googleTranslateBtn" class="translate-fixed"><i class="fas fa-language"></i> ترجمة 🌐</button>
+
+<div id="lightbox" class="lightbox" onclick="this.style.display='none'"><span style="position:absolute;top:20px;right:20px;font-size:2rem;cursor:pointer;">×</span><div id="lightboxContent"></div><div class="zoom-controls"><button onclick="zoomIn()">➕</button><button onclick="zoomOut()">➖</button></div></div>
+
+<script>
+  let currentUser = JSON.parse(localStorage.getItem('omarino_currentUser'));
+  let users = [], products = [], follows = [], likesDislikes = [], notifications = [], favorites = [], posts = [], conversations = [];
+  let currentView = 'home', profileUserId = null, replyToId = null, currentScale = 1;
+  let currentLang = 'ar';
+  let mediaRecorder = null, audioChunks = [], isRecording = false;
+
+  function createStars() {
+    const container = document.getElementById('starsContainer');
+    if(!container) return;
+    container.innerHTML = '';
+    for(let i=0;i<70;i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.width = star.style.height = Math.random() * 3 + 1 + 'px';
+      star.style.animationDuration = Math.random() * 12 + 4 + 's';
+      star.style.animationDelay = Math.random() * 6 + 's';
+      container.appendChild(star);
+    }
+  }
+  function applyTheme() { const theme = localStorage.getItem('omarino_theme') || 'default'; document.body.className = theme === 'red' ? 'red-bg' : 'default-bg'; createStars(); }
+  applyTheme();
+
+  async function loadData() {
+    if(!currentUser) { renderAuth(); return; }
+    try {
+      const [uRes, pRes, fRes, notifRes, favRes, postRes, convRes] = await Promise.all([
+        fetch('/api/users'), fetch('/api/products'), fetch('/api/follows'),
+        fetch(`/api/notifications/${currentUser.id}`), fetch(`/api/favorites/${currentUser.id}`),
+        fetch('/api/posts'), fetch(`/api/conversations/${currentUser.id}`)
+      ]);
+      users = await uRes.json();
+      products = await pRes.json();
+      follows = await fRes.json();
+      notifications = await notifRes.json();
+      favorites = await favRes.json();
+      posts = await postRes.json();
+      conversations = await convRes.json();
+      const reactionsRes = await fetch('/api/reactions/all'); 
+      if(reactionsRes.ok) likesDislikes = await reactionsRes.json();
+      else likesDislikes = [];
+      updateNotificationBadge();
+      updateDrawerInfo();
+    } catch(e) { console.error(e); }
+    renderCurrentView();
+  }
+
+  function updateNotificationBadge() { const badge = document.getElementById('notificationBadge'); if(badge){ const unread = notifications.filter(n=>!n.isRead).length; badge.style.display = unread ? 'inline' : 'none'; badge.textContent = unread; } }
+  function updateDrawerInfo() { if(!currentUser) return; document.getElementById('drawerUsername').innerText = currentUser.username; document.getElementById('drawerPhone').innerText = currentUser.phone || '📱 لا يوجد'; document.getElementById('drawerAvatar').style.background = currentUser.avatar ? `url(${currentUser.avatar}) center/cover` : currentUser.avatarColor || '#0a4d0a'; }
+  
+  function renderCurrentView() { if(!currentUser) renderAuth(); else if(currentView==='home') renderHome(); else if(currentView==='profile') renderProfile(); else if(currentView==='chatList') renderChatList(); else if(currentView==='chatRoom') renderChatRoom(); else if(currentView==='notifications') renderNotifications(); else if(currentView==='favorites') renderFavorites(); else if(currentView==='posts') renderPosts(); else if(currentView==='search') renderSearch(); else if(currentView==='follows') renderFollows(); }
+
+  function renderAuth() { 
+    document.getElementById('appContainer').innerHTML = `<div class="glass-card" style="max-width:450px;margin:2rem auto;"><h3>تسجيل الدخول</h3><input id="loginUsername" class="search-input" placeholder="اسم المستخدم"><input id="loginPassword" type="password" class="search-input" placeholder="كلمة المرور"><input id="adminCode" class="search-input" placeholder="كود الأدمن (اختياري)"><button id="doLoginBtn" class="btn-primary">دخول</button><hr><h3>حساب جديد</h3><input id="regUsername" class="search-input" placeholder="اسم المستخدم"><input id="regPassword" type="password" class="search-input" placeholder="كلمة المرور"><input id="regPhone" class="search-input" placeholder="رقم الهاتف"><select id="regGender" class="search-input"><option>ذكر</option><option>أنثى</option></select><input id="regBio" class="search-input" placeholder="السيرة"><button id="doRegisterBtn" class="btn-primary">تسجيل</button></div>`;
+    document.getElementById('doLoginBtn').onclick = async()=>{ const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('loginUsername').value,password:document.getElementById('loginPassword').value,adminCode:document.getElementById('adminCode').value})}); const data=await res.json(); if(data.success){ currentUser=data.user; localStorage.setItem('omarino_currentUser',JSON.stringify(currentUser)); loadData();} else alert('بيانات خاطئة'); };
+    document.getElementById('doRegisterBtn').onclick = async()=>{ await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('regUsername').value,password:document.getElementById('regPassword').value,phone:document.getElementById('regPhone').value,gender:document.getElementById('regGender').value,bio:document.getElementById('regBio').value,avatarColor:'#0a4d0a'})}); alert('تم التسجيل'); document.getElementById('doLoginBtn').click(); };
+  }
+
+  function renderHome() {
+    const container = document.getElementById('appContainer');
+    container.innerHTML = `<div class="main-feed"><div class="glass-card"><h3>➕ أضف منتج</h3><input id="newProdName" class="search-input" placeholder="اسم المنتج"><input id="newProdPrice" type="number" class="search-input" placeholder="السعر"><textarea id="newProdDesc" class="search-input" placeholder="وصف"></textarea><select id="mediaTypeSelect" class="search-input"><option value="image">صورة</option><option value="video">فيديو</option></select><input type="file" id="productFile" accept="image/*,video/*"><button id="publishBtn" class="btn-primary" style="width:100%">نشر المنتج</button></div><div class="glass-card"><input id="productSearchInput" class="search-input" placeholder="🔍 بحث عن منتج"></div><div id="productList"></div></div><div class="sidebar" id="sidebarContent"></div>`;
+    document.getElementById('publishBtn').onclick = async ()=>{ const file = document.getElementById('productFile').files[0]; let mediaData = ''; if(file){ mediaData = await new Promise(r=>{const fr= new FileReader(); fr.onload=e=>r(e.target.result); fr.readAsDataURL(file);}); } const name=document.getElementById('newProdName').value; const price=+document.getElementById('newProdPrice').value; if(!name||!price||!mediaData) return alert('املأ البيانات'); await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sellerId:currentUser.id,name,price,desc:document.getElementById('newProdDesc').value,mediaType:document.getElementById('mediaTypeSelect').value,mediaDataURL:mediaData})}); loadData(); };
+    document.getElementById('productSearchInput').oninput = ()=>renderProductList();
+    renderSidebar(); renderProductList();
+  }
+  function renderProductList() { const search = document.getElementById('productSearchInput')?.value?.toLowerCase()||''; const filtered = products.filter(p=>p.name.toLowerCase().includes(search)).sort((a,b)=>b.createdAt - a.createdAt); const html = filtered.map(p=>{ const seller = users.find(u=>u.id===p.sellerId)||{}; const userReaction = likesDislikes.find(l=>l.productId===p.id&&l.userId===currentUser.id); const fav = favorites.some(f=>f.productId===p.id); return `<div class="glass-card">${p.mediaType==='image'?`<img class="product-media zoomable" src="${p.mediaDataURL}" onerror="this.src='https://placehold.co/400'">`:`<video class="product-media zoomable" src="${p.mediaDataURL}" controls></video>`}<div style="display:flex;gap:10px;align-items:center;"><div class="avatar" style="background:${seller.avatarColor || '#aaa'}">${seller.username?.[0]}</div><button class="profileLink" data-uid="${seller.id}" style="background:none;border:none;color:inherit;font-weight:bold;">${seller.username}</button></div><h3>${p.name}</h3><div>💰 ${p.price} ج.م</div><div class="rating-stars">${[1,2,3,4,5].map(i=>`<i class="fas fa-star star ${(p.ratings?.find(r=>r.userId===currentUser.id)?.stars||0)>=i?'active':''}" data-pid="${p.id}" data-val="${i}"></i>`).join('')}</div><div class="reaction-buttons"><button class="like-btn" data-pid="${p.id}" data-type="like"><i class="fas fa-thumbs-up"></i> ${likesDislikes.filter(l=>l.productId===p.id&&l.type==='like').length}</button><button class="dislike-btn" data-pid="${p.id}" data-type="dislike"><i class="fas fa-thumbs-down"></i> ${likesDislikes.filter(l=>l.productId===p.id&&l.type==='dislike').length}</button></div><div class="add-comment"><input id="commentTxt-${p.id}" placeholder="تعليق..."><button class="addCommentBtn" data-pid="${p.id}"><i class="fas fa-paper-plane"></i></button></div><button class="buy-btn" data-pid="${p.id}" data-sid="${p.sellerId}">🛒 أريد الشراء</button><button class="fav-btn" data-pid="${p.id}" style="background:${fav?'#b91c1c':'#0a4d0a'}"><i class="fas fa-heart"></i> ${fav?'ازالة':'مفضلة'}</button><div>${(p.comments||[]).map(c=>`<div class="comment-item"><span><b>${users.find(u=>u.id===c.userId)?.username}</b>: ${c.text}</span>${currentUser.isAdmin?`<button class="delCommentBtn" data-cid="${c.id}">🗑️</button>`:''}</div>`).join('')}</div></div>` }).join(''); const listDiv=document.getElementById('productList'); if(listDiv) listDiv.innerHTML=html||'<div class="glass-card">لا منتجات</div>'; attachProductEvents(); }
+  function attachProductEvents() { document.querySelectorAll('.star').forEach(s=>s.onclick=async()=>{ await fetch(`/api/products/${s.dataset.pid}/rate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,stars:+s.dataset.val})}); loadData();}); document.querySelectorAll('.like-btn,.dislike-btn').forEach(b=>b.onclick=async()=>{await fetch(`/api/products/${b.dataset.pid}/react`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,type:b.dataset.type})}); loadData();}); document.querySelectorAll('.addCommentBtn').forEach(b=>b.onclick=async()=>{const inp=document.getElementById(`commentTxt-${b.dataset.pid}`); if(inp.value.trim()){await fetch(`/api/products/${b.dataset.pid}/comment`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,text:inp.value.trim()})}); loadData();}}); document.querySelectorAll('.buy-btn').forEach(b=>b.onclick=async()=>{await fetch('/api/notifications',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:+b.dataset.sid,fromUserId:currentUser.id,type:'purchase_request',productId:+b.dataset.pid})}); alert('تم ارسال طلب شراء للمُعلن');}); document.querySelectorAll('.fav-btn').forEach(b=>b.onclick=async()=>{await fetch('/api/favorites',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,productId:+b.dataset.pid,postId:null})}); loadData();}); document.querySelectorAll('.profileLink').forEach(b=>b.onclick=()=>{profileUserId=+b.dataset.uid;currentView='profile';renderCurrentView();}); document.querySelectorAll('.zoomable').forEach(el=>el.onclick=()=>openLightbox(el));}
+  function renderSidebar() { const sb = document.getElementById('sidebarContent'); if(sb) sb.innerHTML = `<div class="glass-card"><div class="avatar" id="avatarSide" style="width:70px;height:70px;margin:0 auto;background:${currentUser.avatar?`url(${currentUser.avatar})`:currentUser.avatarColor}"></div><h4>${currentUser.username}</h4><input id="userPhoneInput" class="search-input" placeholder="رقم الهاتف" value="${currentUser.phone||''}"><button id="updatePhoneBtn" class="btn-primary">تحديث الهاتف</button><button id="refreshBtn" class="btn-primary">🔄 تحديث</button></div>`; document.getElementById('updatePhoneBtn')?.addEventListener('click',async()=>{ await fetch(`/api/users/${currentUser.id}/phone`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:document.getElementById('userPhoneInput').value})}); currentUser.phone=document.getElementById('userPhoneInput').value; localStorage.setItem('omarino_currentUser',JSON.stringify(currentUser)); loadData();}); document.getElementById('refreshBtn')?.addEventListener('click',()=>loadData()); }
+  function renderFollows() { const following = follows.filter(f=>f.followerId===currentUser.id).map(f=>users.find(u=>u.id===f.followingId)).filter(Boolean); document.getElementById('appContainer').innerHTML = `<div class="glass-card"><h3>👥 المستخدمون الذين تتابعهم</h3>${following.map(u=>`<div class="glass-card" style="display:flex;justify-content:space-between;"><span>${u.username}</span><button class="profileLink" data-uid="${u.id}">عرض الملف</button></div>`).join('')||'<p>لا تتابع احداً</p>'}</div>`; document.querySelectorAll('.profileLink').forEach(b=>b.onclick=()=>{profileUserId=+b.dataset.uid; currentView='profile'; renderCurrentView();}); }
+  function renderProfile() { const user = users.find(u=>u.id===profileUserId); if(!user) return; document.getElementById('appContainer').innerHTML = `<div class="glass-card"><div class="avatar" style="width:100px;height:100px;margin:auto;background:${user.avatarColor}"></div><h2>${user.username}</h2><p>${user.bio || ''}</p><button id="profileFollowBtn" class="btn-primary">${follows.some(f=>f.followerId===currentUser.id&&f.followingId===user.id)?'الغاء المتابعة':'متابعة'}</button><button id="profileChatBtn" class="btn-primary">💬 مراسلة</button><button id="backHomeBtn" class="btn-primary">رجوع</button></div>`; document.getElementById('profileFollowBtn').onclick = async()=>{ await fetch('/api/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({followerId:currentUser.id,followingId:user.id})}); loadData(); }; document.getElementById('profileChatBtn').onclick = ()=>{ profileUserId=user.id; currentView='chatRoom'; renderCurrentView(); }; document.getElementById('backHomeBtn').onclick = ()=>{currentView='home'; renderCurrentView();}; }
+  function renderChatList() { document.getElementById('appContainer').innerHTML = `<div class="glass-card"><h3>💬 المحادثات</h3><div id="conversationsList"></div></div>`; const convHtml = conversations.map(c=>`<div class="glass-card" style="cursor:pointer;" onclick="profileUserId=${c.id};currentView='chatRoom';renderCurrentView();">${c.username} - ${c.lastMessage?.substring(0,30)||'...'}</div>`).join('')||'<p>لا محادثات بعد</p>'; document.getElementById('conversationsList').innerHTML = convHtml; }
+  
+  function renderChatRoom() {
+    const other = users.find(u=>u.id===profileUserId);
+    if(!other) return;
+    const container = document.getElementById('appContainer');
+    container.innerHTML = `
+      <div class="glass-card" style="display:flex; flex-direction:column; gap:1rem;">
+        <h3>💬 الدردشة مع ${other.username}</h3>
+        <div id="chatMessages" style="max-height:450px;overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+        <div id="emojiPanelContainer" style="display:none;" class="emoji-panel"></div>
+        <div class="chat-input-area">
+          <input type="text" id="chatInput" placeholder="اكتب رسالة... 😊" autocomplete="off">
+          <button id="emojiBtn" class="chat-action-btn" title="إيموجي"><i class="fa-regular fa-face-smile"></i></button>
+          <button id="voiceRecordBtn" class="chat-action-btn" title="تسجيل صوتي"><i class="fas fa-microphone"></i></button>
+          <button id="sendMsgBtn" class="btn-primary" style="margin:0;">إرسال</button>
+        </div>
+        <div id="recordingStatus" style="font-size:0.8rem; text-align:center;"></div>
+        <button id="refreshChatBtn" class="btn-primary" style="background:#2c3e66;">↻ تحديث الدردشة</button>
+      </div>
+    `;
+    const chatInput = document.getElementById('chatInput');
+    const emojiBtn = document.getElementById('emojiBtn');
+    const voiceBtn = document.getElementById('voiceRecordBtn');
+    const sendBtn = document.getElementById('sendMsgBtn');
+    const refreshBtn = document.getElementById('refreshChatBtn');
+    const emojiPanel = document.getElementById('emojiPanelContainer');
+    const emojis = ['😀','😂','😍','🥰','😎','🤔','😢','🔥','👍','❤️','🎉','✨','🌟','💯','🙏','😘','🥺','🤣','😭','😱','🍕','⚽','🎵','📱'];
+    emojiPanel.innerHTML = emojis.map(e => `<span style="cursor:pointer;">${e}</span>`).join('');
+    emojiPanel.querySelectorAll('span').forEach(sp => { sp.onclick = () => { chatInput.value += sp.innerText; emojiPanel.style.display = 'none'; chatInput.focus(); }; });
+    emojiBtn.onclick = () => { emojiPanel.style.display = emojiPanel.style.display === 'none' ? 'flex' : 'none'; };
+    
+    let mediaRecorderInst = null, audioChunksLocal = [], isRecordingActive = false;
+    const statusDiv = document.getElementById('recordingStatus');
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorderInst = new MediaRecorder(stream);
+        audioChunksLocal = [];
+        mediaRecorderInst.ondataavailable = e => audioChunksLocal.push(e.data);
+        mediaRecorderInst.onstop = async () => {
+          const audioBlob = new Blob(audioChunksLocal, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.readAsDataURL(audioBlob);
+          reader.onloadend = async () => {
+            const audioDataURL = reader.result;
+            if(audioDataURL && audioDataURL.length > 100) {
+              await fetch('/api/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ senderId: currentUser.id, receiverId: profileUserId, text: '', audioDataURL, replyToId: null })
+              });
+              loadMessages();
+            }
+            stream.getTracks().forEach(track => track.stop());
+          };
+          statusDiv.innerHTML = '';
+          voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+          isRecordingActive = false;
+        };
+        mediaRecorderInst.start();
+        isRecordingActive = true;
+        statusDiv.innerHTML = '<span class="recording-indicator"><i class="fas fa-circle" style="color:red;"></i> جاري التسجيل... اضغط مرة أخرى للإرسال</span>';
+        voiceBtn.innerHTML = '<i class="fas fa-stop"></i>';
+      } catch(err) { alert("لا يمكن الوصول للميكروفون: "+err.message); }
+    }
+    function stopRecordingAndSend() { if(mediaRecorderInst && isRecordingActive) mediaRecorderInst.stop(); }
+    voiceBtn.onclick = () => { if(!isRecordingActive) startRecording(); else stopRecordingAndSend(); };
+    
+    async function loadMessages() {
+      const res = await fetch(`/api/messages/${currentUser.id}/${profileUserId}`);
+      const msgs = await res.json();
+      const otherUser = users.find(u=>u.id===profileUserId);
+      const msgsDiv = document.getElementById('chatMessages');
+      if(msgsDiv) {
+        msgsDiv.innerHTML = msgs.map(m => {
+          const isMe = m.senderId === currentUser.id;
+          const senderName = isMe ? 'أنت' : (otherUser?.username || 'مستخدم');
+          return `<div class="comment-item" style="text-align:${isMe ? 'left' : 'right'}; flex-direction:column; align-items:${isMe ? 'flex-end' : 'flex-start'};">
+            <b>${senderName}:</b> 
+            ${m.text ? `<span style="word-break:break-word;">${m.text}</span>` : ''}
+            ${m.audioDataURL ? `<audio controls class="voice-message-audio" src="${m.audioDataURL}"></audio>` : ''}
+            <small style="opacity:0.6;">${new Date(m.createdAt).toLocaleTimeString()}</small>
+          </div>`;
+        }).join('');
+        msgsDiv.scrollTop = msgsDiv.scrollHeight;
+      }
+    }
+    async function sendTextMessage() {
+      const text = chatInput.value.trim();
+      if(!text) return;
+      await fetch('/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senderId: currentUser.id, receiverId: profileUserId, text, audioDataURL: null, replyToId: null }) });
+      chatInput.value = '';
+      loadMessages();
+    }
+    sendBtn.onclick = sendTextMessage;
+    refreshBtn.onclick = loadMessages;
+    chatInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendTextMessage(); });
+    loadMessages();
+    if(window.chatInterval) clearInterval(window.chatInterval);
+    window.chatInterval = setInterval(() => { if(currentView === 'chatRoom') loadMessages(); }, 5000);
+  }
+  
+  function renderNotifications() { document.getElementById('appContainer').innerHTML = `<div class="glass-card"><h3>🔔 الاشعارات</h3><div id="notifList"></div></div>`; document.getElementById('notifList').innerHTML = notifications.map(n=>`<div class="glass-card">${users.find(u=>u.id===n.fromUserId)?.username||'مستخدم'} ${n.type==='purchase_request'?'يريد شراء منتجك' : n.type}</div>`).join('')||'لا اشعارات'; }
+  function renderFavorites() { const favProds = favorites.filter(f=>f.productId).map(f=>products.find(p=>p.id===f.productId)).filter(Boolean); document.getElementById('appContainer').innerHTML = `<div class="glass-card"><h3>❤️ المفضلة (المنتجات)</h3>${favProds.map(p=>`<div class="glass-card">${p.name}</div>`).join('')||'لا توجد منتجات مفضلة'}</div>`; }
+  function renderPosts() { const myPosts = posts.filter(p=>p.userId===currentUser.id); document.getElementById('appContainer').innerHTML = `<div class="glass-card"><h3>✍️ منشور جديد</h3><textarea id="postText" class="search-input" placeholder="نص المنشور"></textarea><input type="file" id="postImage" accept="image/*"><button id="addPostBtn" class="btn-primary">نشر</button></div><div id="postsList"></div>`; document.getElementById('addPostBtn').onclick = async()=>{ const text=document.getElementById('postText').value; const file=document.getElementById('postImage').files[0]; let imgData=null; if(file) imgData=await new Promise(r=>{const fr=new FileReader(); fr.onload=e=>r(e.target.result); fr.readAsDataURL(file);}); await fetch('/api/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:currentUser.id,text,imageDataURL:imgData})}); loadData(); }; document.getElementById('postsList').innerHTML = myPosts.map(p=>`<div class="glass-card">${p.text} ${p.imageDataURL?`<img src="${p.imageDataURL}" class="post-image">`:''}</div>`).join(''); }
+  function renderSearch() { document.getElementById('appContainer').innerHTML = `<div class="glass-card"><input id="globalSearch" class="search-input" placeholder="ابحث عن مستخدمين..."><div id="searchResList"></div></div>`; document.getElementById('globalSearch').oninput = ()=>{ const q=document.getElementById('globalSearch').value.toLowerCase(); const filtered = users.filter(u=>u.id!==currentUser.id && u.username.toLowerCase().includes(q)); document.getElementById('searchResList').innerHTML = filtered.map(u=>`<div class="glass-card"><button class="profileLink" data-uid="${u.id}">${u.username}</button><button class="chatNowBtn" data-uid="${u.id}">💬 مراسلة</button></div>`).join(''); document.querySelectorAll('.profileLink').forEach(b=>b.onclick=()=>{profileUserId=+b.dataset.uid; currentView='profile'; renderCurrentView();}); document.querySelectorAll('.chatNowBtn').forEach(b=>b.onclick=()=>{profileUserId=+b.dataset.uid; currentView='chatRoom'; renderCurrentView();}); }; }
+  function openLightbox(el) { const lightbox=document.getElementById('lightbox'); const content=document.getElementById('lightboxContent'); content.innerHTML = el.tagName==='IMG' ? `<img src="${el.src}">` : `<video src="${el.src}" controls autoplay></video>`; lightbox.style.display='flex'; currentScale=1; document.querySelector('#lightbox img, #lightbox video').style.transform='scale(1)'; }
+  function zoomIn() { currentScale+=0.2; const media=document.querySelector('#lightbox img, #lightbox video'); if(media) media.style.transform=`scale(${currentScale})`; }
+  function zoomOut() { currentScale=Math.max(0.2, currentScale-0.2); const media=document.querySelector('#lightbox img, #lightbox video'); if(media) media.style.transform=`scale(${currentScale})`; }
+  
+  function initDrawer() { const overlay=document.getElementById('drawerOverlay'); document.getElementById('drawerMenuBtn').onclick=()=>overlay.classList.add('active'); document.getElementById('closeDrawerBtn').onclick=()=>overlay.classList.remove('active'); overlay.onclick=(e)=>{ if(e.target===overlay) overlay.classList.remove('active'); }; document.getElementById('drawerProfileLink').onclick=()=>{ profileUserId=currentUser.id; currentView='profile'; renderCurrentView(); overlay.classList.remove('active'); }; document.getElementById('drawerFollowsLink').onclick=()=>{ currentView='follows'; renderCurrentView(); overlay.classList.remove('active'); }; document.getElementById('drawerFavLink').onclick=()=>{ currentView='favorites'; renderCurrentView(); overlay.classList.remove('active'); }; document.getElementById('drawerPostsLink').onclick=()=>{ currentView='posts'; renderCurrentView(); overlay.classList.remove('active'); }; document.getElementById('drawerChatsLink').onclick=()=>{ currentView='chatList'; renderCurrentView(); overlay.classList.remove('active'); }; }
+  
+  function addGoogleTranslate(){ const script=document.createElement('script'); script.src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"; document.body.appendChild(script); window.googleTranslateElementInit=()=>{ new google.translate.TranslateElement({pageLanguage:'ar',includedLanguages:'ar,en,fr,de,es,tr,ru',layout:google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element'); }; const div=document.createElement('div'); div.id='google_translate_element'; div.style.position='fixed'; div.style.bottom='80px'; div.style.left='20px'; div.style.zIndex='999'; div.style.background='rgba(0,0,0,0.6)'; div.style.borderRadius='30px'; div.style.padding='5px'; div.style.display='none'; document.body.appendChild(div); document.getElementById('googleTranslateBtn').onclick=()=>{ div.style.display=div.style.display==='none'?'block':'none'; }; }
+  
+  document.getElementById('homeNavBtn').onclick = ()=>{ if(window.chatInterval) clearInterval(window.chatInterval); currentView='home'; renderCurrentView(); };
+  document.getElementById('searchNavBtn').onclick = ()=>{ if(window.chatInterval) clearInterval(window.chatInterval); currentView='search'; renderCurrentView(); };
+  document.getElementById('chatBtn').onclick = ()=>{ if(window.chatInterval) clearInterval(window.chatInterval); currentView='chatList'; renderCurrentView(); };
+  document.getElementById('notificationsBtn').onclick = ()=>{ if(window.chatInterval) clearInterval(window.chatInterval); currentView='notifications'; renderCurrentView(); };
+  document.getElementById('themeToggleBtn').onclick = ()=>{ const cur=localStorage.getItem('omarino_theme')||'default'; const next=cur==='default'?'red':'default'; localStorage.setItem('omarino_theme',next); applyTheme(); };
+  document.getElementById('logoutBtn').onclick = ()=>{ if(window.chatInterval) clearInterval(window.chatInterval); currentUser=null; localStorage.removeItem('omarino_currentUser'); renderAuth(); };
+  
+  initDrawer(); addGoogleTranslate();
+  loadData();
+</script>
+</body>
+</html>
